@@ -162,6 +162,7 @@ export default function AdminPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [settingsForm, setSettingsForm] = useState<SiteSettings>(DEFAULT_SETTINGS);
   const [message, setMessage] = useState("");
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
 
   // Dress form
@@ -259,6 +260,15 @@ export default function AdminPage() {
       supabase.from("categories").select("*").order("sort_order", { ascending: true }),
       supabase.from("settings").select("key, value"),
     ]);
+    const errs: string[] = [];
+    if (d.error) errs.push("الفساتين: " + d.error.message);
+    if (p.error) errs.push("الباقات: " + p.error.message);
+    if (b.error) errs.push("الحجوزات: " + b.error.message);
+    if (r.error) errs.push("الآراء: " + r.error.message);
+    if (g.error) errs.push("المعرض: " + g.error.message);
+    if (c.error) errs.push("الأقسام: " + c.error.message);
+    if (s.error) errs.push("الإعدادات: " + s.error.message);
+    setLoadErrors(errs);
     if (d.data) setDresses(d.data as Dress[]);
     if (p.data) setPackages(p.data as Package[]);
     if (b.data) setBookings(b.data as Booking[]);
@@ -867,6 +877,16 @@ export default function AdminPage() {
 
       {tab === "dashboard" && (
         <section className="mt-8">
+          {loadErrors.length > 0 && (
+            <div className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+              <p className="font-bold">تعذّر تحميل بعض البيانات من قاعدة البيانات:</p>
+              {loadErrors.map((e, i) => (
+                <p key={i} dir="ltr" className="mt-1 text-right">
+                  {e}
+                </p>
+              ))}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
               { label: "الفساتين", value: dresses.length },
