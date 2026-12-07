@@ -88,3 +88,14 @@ Real photos go in:
 3. `supabase/migration-admin-v2.sql` — categories + settings tables, dress/
    package/gallery fields (slug, name_en, sizes, color, featured, status,
    sort_order, duration, image), indexes, slug backfill, settings seed.
+
+## سياسة العربون
+
+- ميكب العروسة: عربون 500 ج.م. ميكب الخطوبة والسواريه: عربون 100 ج.م.
+- الفساتين: نفس نظام العربون، والعربون غير مسترد نهائياً (المبلغ يُحدد عند
+  تأكيد الموعد — لم يحدده أحمد بعد).
+- عربون الميكب قابل للتبديل ليوم آخر، لكن في حالة الإلغاء مفيش استرداد.
+- بيتم دفع العربون وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعه.
+- المبالغ في `DEPOSIT_AMOUNTS` في `lib/site.ts`، وتظهر في صفحة الحجز (حسب
+  الخدمة المختارة وتُضاف لرسالة الواتساب) وصفحة الميكب (تحت كل باقة) وصفحة
+  تفاصيل الفستان.

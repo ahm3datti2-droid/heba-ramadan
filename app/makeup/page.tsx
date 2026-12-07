@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPackages, getLooks } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import {
+  depositFor,
   formatPrice,
   whatsappLink,
 } from "@/lib/site";
@@ -56,6 +57,12 @@ export default async function MakeupPage() {
             <p className="mt-3 text-3xl font-bold text-gold-dark">
               {formatPrice(pkg.price)}
             </p>
+            {depositFor(pkg.type) !== null && (
+              <p className="mt-2 text-sm font-bold text-burgundy">
+                العربون: {formatPrice(depositFor(pkg.type))} — غير مسترد، وقابل
+                للتبديل ليوم آخر
+              </p>
+            )}
             {pkg.duration && (
               <p className="mt-2 text-sm font-bold text-stone-500">
                 المدة: {pkg.duration}
@@ -92,6 +99,17 @@ export default async function MakeupPage() {
           </div>
         ))}
       </div>
+
+      <section className="mx-auto mt-14 max-w-2xl rounded-3xl border border-gold/30 bg-white p-7 shadow-sm">
+        <h2 className="text-center font-serif text-2xl font-bold text-burgundy">
+          سياسة العربون
+        </h2>
+        <ul className="mt-4 space-y-2 text-sm leading-relaxed text-stone-600">
+          <li>ميكب العروسة: عربون 500 ج.م. ميكب الخطوبة والسواريه: عربون 100 ج.م.</li>
+          <li>بيتم دفع العربون وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعه.</li>
+          <li>عربون الميكب ممكن يتبدل ليوم تاني، لكن في حالة الإلغاء مفيش استرداد.</li>
+        </ul>
+      </section>
 
       <section className="mt-14">
         <h2 className="text-center font-serif text-3xl font-bold text-burgundy">

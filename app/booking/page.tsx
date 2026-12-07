@@ -6,6 +6,8 @@ import {
   DRESSES_PHONE_INTL,
   MAKEUP_PHONE,
   MAKEUP_PHONE_INTL,
+  depositFor,
+  formatPrice,
   whatsappLink,
 } from "@/lib/site";
 import { fetchSettingsBrowser } from "@/lib/settings";
@@ -66,12 +68,16 @@ export default function BookingPage() {
       }
     }
 
+    const deposit = depositFor(service);
     const message = [
       "حجز جديد — هبة رمضان",
       `الخدمة: ${selected.label}`,
       `التاريخ: ${date}`,
       `الاسم: ${name.trim()}`,
       `الهاتف: ${phone.trim()}`,
+      deposit !== null
+        ? `العربون: ${formatPrice(deposit)} — يُدفع وقت تأكيد الموعد`
+        : "العربون: يُحدد عند تأكيد الموعد",
       notes.trim() ? `ملاحظات: ${notes.trim()}` : "",
     ]
       .filter(Boolean)
@@ -110,6 +116,25 @@ export default function BookingPage() {
             ))}
           </select>
         </label>
+
+        {service === "fitting" ? (
+          <div className="mt-4 rounded-2xl border border-gold/40 bg-cream p-4 text-sm leading-relaxed text-stone-600">
+            <p className="font-bold text-burgundy">سياسة العربون — الفساتين</p>
+            <p className="mt-1">
+              بيتم دفع العربون وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعه،
+              والعربون غير مسترد نهائياً.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 rounded-2xl border border-gold/40 bg-cream p-4 text-sm leading-relaxed text-stone-600">
+            <p className="font-bold text-burgundy">سياسة العربون — {selected.label}</p>
+            <p className="mt-1">
+              العربون: {formatPrice(depositFor(service))} — يُدفع وقت تأكيد
+              الموعد، والموعد لا يُحجز قبل دفعه. العربون قابل للتبديل ليوم
+              آخر، وغير مسترد عند الإلغاء.
+            </p>
+          </div>
+        )}
 
         <label className="mt-5 block">
           <span className="text-sm font-bold text-burgundy">التاريخ</span>

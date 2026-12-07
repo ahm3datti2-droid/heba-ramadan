@@ -81,6 +81,7 @@ const SLUG_BY_ID: Record<string, string> = {
   "dress-13": "fustan-zafaf-murassa-qissa-huriya",
   "dress-14": "fustan-zafaf-mutaraz-bitarha",
   "dress-16": "fustan-zafaf-bitarha-tawila",
+  "dress-18": "fustan-zafaf-shambin-dantil-mutaraz",
 };
 
 export function dressUrl(d: Pick<Dress, "id" | "slug">): string {
