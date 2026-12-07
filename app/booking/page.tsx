@@ -114,17 +114,20 @@ export default function BookingPage() {
       }
     }
 
-    // 2) حفظ الحجز (مع رابط الإيصال لو اترفع).
+    // 2) حفظ الحجز (مع رابط الإيصال لو اترفع — العمود بيتضاف مع
+    //    سياسة الرفع في نفس الـ migration، فلو لسه ما اتنفذتش
+    //    الحجز بيتسجل من غير رابط الإيصال عادي).
     if (supabase) {
-      const { error } = await supabase.from("bookings").insert({
+      const row: Record<string, unknown> = {
         service_type: service,
         date,
         name: name.trim(),
         phone: phone.trim(),
         notes: notes.trim() || null,
         status: "new",
-        payment_screenshot_url: receiptUrl,
-      });
+      };
+      if (receiptUrl) row.payment_screenshot_url = receiptUrl;
+      const { error } = await supabase.from("bookings").insert(row);
       if (error) {
         setStatus("error");
         setErrorMessage("تعذر حفظ الحجز، لكن يمكنك إرساله واتساب مباشرة من الزر بالأسفل.");
