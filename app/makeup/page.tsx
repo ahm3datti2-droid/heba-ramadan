@@ -1,11 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getPackages, getLooks } from "@/lib/data";
+import { getSettings } from "@/lib/settings";
 import {
-  INSTAGRAM_MAKEUP,
-  INSTAGRAM_MAKEUP_HANDLE,
-  MAKEUP_PHONE,
-  MAKEUP_PHONE_INTL,
   formatPrice,
   whatsappLink,
 } from "@/lib/site";
@@ -19,7 +16,7 @@ export const metadata = {
 };
 
 export default async function MakeupPage() {
-  const packages = await getPackages();
+  const [packages, settings] = await Promise.all([getPackages(), getSettings()]);
   const looks = getLooks();
 
   return (
@@ -36,12 +33,34 @@ export default async function MakeupPage() {
         {packages.map((pkg) => (
           <div
             key={pkg.id}
-            className="rounded-3xl border border-gold/30 bg-white p-7 shadow-sm"
+            className="overflow-hidden rounded-3xl border border-gold/30 bg-white shadow-sm"
           >
+            {pkg.image && (
+              <div className="relative aspect-[16/9] w-full bg-cream">
+                <Image
+                  src={pkg.image}
+                  alt={pkg.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+            )}
+            <div className="p-7">
+            {pkg.featured && (
+              <span className="mb-3 inline-block rounded-full bg-gold px-3 py-1 text-xs font-bold text-white">
+                مميزة
+              </span>
+            )}
             <h2 className="font-serif text-3xl font-bold text-burgundy">{pkg.title}</h2>
             <p className="mt-3 text-3xl font-bold text-gold-dark">
               {formatPrice(pkg.price)}
             </p>
+            {pkg.duration && (
+              <p className="mt-2 text-sm font-bold text-stone-500">
+                المدة: {pkg.duration}
+              </p>
+            )}
             <ul className="mt-5 space-y-3 text-stone-600">
               {pkg.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2">
@@ -53,14 +72,14 @@ export default async function MakeupPage() {
             <div className="mt-7 flex flex-col gap-3">
               <a
                 href={whatsappLink(
-                  MAKEUP_PHONE_INTL,
+                  settings.makeup_phone_intl,
                   `مرحباً، أريد حجز ${pkg.title}`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full bg-burgundy px-6 py-3 text-center text-sm font-bold text-white transition hover:bg-burgundy-dark"
               >
-                احجزي واتساب — {MAKEUP_PHONE}
+                احجزي واتساب — {settings.makeup_phone}
               </a>
               <Link
                 href="/booking"
@@ -68,6 +87,7 @@ export default async function MakeupPage() {
               >
                 حجز موعد أونلاين
               </Link>
+            </div>
             </div>
           </div>
         ))}
@@ -80,12 +100,12 @@ export default async function MakeupPage() {
         <p className="mt-2 text-center text-sm text-stone-500">
           تابعي المزيد على إنستجرام{" "}
           <a
-            href={INSTAGRAM_MAKEUP}
+            href={settings.instagram_makeup}
             target="_blank"
             rel="noopener noreferrer"
             className="font-bold text-gold-dark hover:underline"
           >
-            {INSTAGRAM_MAKEUP_HANDLE}
+            @{settings.instagram_makeup.replace(/\/$/, "").split("/").pop()}
           </a>
         </p>
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">

@@ -1,19 +1,13 @@
 import Link from "next/link";
+import { getSettings } from "@/lib/settings";
 import {
-  ADDRESS,
-  DRESSES_PHONE,
-  FACEBOOK_GROUP,
-  INSTAGRAM_DRESSES,
-  INSTAGRAM_DRESSES_HANDLE,
-  INSTAGRAM_MAKEUP,
-  INSTAGRAM_MAKEUP_HANDLE,
-  MAKEUP_PHONE,
   SITE_CITY,
   SITE_NAME,
   SITE_TAGLINE,
 } from "@/lib/site";
 
-export default function Footer() {
+export default async function Footer() {
+  const settings = await getSettings();
   return (
     <footer className="mt-16 bg-burgundy text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-3">
@@ -60,31 +54,31 @@ export default function Footer() {
         <div>
           <p className="font-serif text-xl font-bold text-gold-light">تواصلي معنا</p>
           <ul className="mt-3 space-y-2 text-sm">
-            <li>العنوان: {ADDRESS}</li>
+            <li>العنوان: {settings.address}</li>
             <li>
               حجز الفساتين:{" "}
-              <a href={`tel:+2${DRESSES_PHONE}`} className="font-bold hover:text-gold-light" dir="ltr">
-                {DRESSES_PHONE}
+              <a href={`tel:+${settings.dresses_phone_intl}`} className="font-bold hover:text-gold-light" dir="ltr">
+                {settings.dresses_phone}
               </a>
             </li>
             <li>
               حجز الميكب:{" "}
-              <a href={`tel:+2${MAKEUP_PHONE}`} className="font-bold hover:text-gold-light" dir="ltr">
-                {MAKEUP_PHONE}
+              <a href={`tel:+${settings.makeup_phone_intl}`} className="font-bold hover:text-gold-light" dir="ltr">
+                {settings.makeup_phone}
               </a>
             </li>
             <li>
-              <a href={INSTAGRAM_DRESSES} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
-                إنستجرام الفساتين {INSTAGRAM_DRESSES_HANDLE}
+              <a href={settings.instagram_dresses} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
+                إنستجرام الفساتين @{settings.instagram_dresses.replace(/\/$/, "").split("/").pop()}
               </a>
             </li>
             <li>
-              <a href={INSTAGRAM_MAKEUP} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
-                إنستجرام الميكب {INSTAGRAM_MAKEUP_HANDLE}
+              <a href={settings.instagram_makeup} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
+                إنستجرام الميكب @{settings.instagram_makeup.replace(/\/$/, "").split("/").pop()}
               </a>
             </li>
             <li>
-              <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
+              <a href={settings.facebook_group} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
                 جروب فيسبوك — Heba Ramadan Makeup artist
               </a>
             </li>

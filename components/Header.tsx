@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getSettings } from "@/lib/settings";
 import {
-  DRESSES_PHONE,
   LOGO_URL,
   SITE_NAME,
   SITE_TAGLINE,
   whatsappLink,
-  DRESSES_PHONE_INTL,
 } from "@/lib/site";
 
 const NAV_LINKS = [
@@ -18,7 +17,8 @@ const NAV_LINKS = [
   { href: "/contact", label: "تواصل" },
 ];
 
-export default function Header() {
+export default async function Header() {
+  const settings = await getSettings();
   return (
     <header className="sticky top-0 z-50 border-b border-gold/30 bg-ivory/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -59,14 +59,14 @@ export default function Header() {
           </Link>
           <a
             href={whatsappLink(
-              DRESSES_PHONE_INTL,
+              settings.dresses_phone_intl,
               "مرحباً، أريد الاستفسار عن فساتين هبة رمضان"
             )}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden rounded-full bg-burgundy px-4 py-2 text-sm font-bold text-white shadow transition hover:bg-burgundy-dark sm:block"
           >
-            واتساب {DRESSES_PHONE}
+            واتساب {settings.dresses_phone}
           </a>
         </div>
       </div>

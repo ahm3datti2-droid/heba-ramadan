@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getGalleryItems } from "@/lib/data";
-import { INSTAGRAM_MAKEUP, INSTAGRAM_MAKEUP_HANDLE } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export default async function GalleryPage() {
-  const items = await getGalleryItems();
+  const [items, settings] = await Promise.all([getGalleryItems(), getSettings()]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -20,12 +20,12 @@ export default async function GalleryPage() {
         أعمال حقيقية من الأتيليه — شوفي الفرق قبل الميكب وبعده. تابعي المزيد
         على إنستجرام{" "}
         <a
-          href={INSTAGRAM_MAKEUP}
+          href={settings.instagram_makeup}
           target="_blank"
           rel="noopener noreferrer"
           className="font-bold text-gold-dark hover:underline"
         >
-          {INSTAGRAM_MAKEUP_HANDLE}
+          @{settings.instagram_makeup.replace(/\/$/, "").split("/").pop()}
         </a>
       </p>
 

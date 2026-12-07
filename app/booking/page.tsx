@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   DRESSES_PHONE,
   DRESSES_PHONE_INTL,
@@ -8,11 +8,12 @@ import {
   MAKEUP_PHONE_INTL,
   whatsappLink,
 } from "@/lib/site";
+import { fetchSettingsBrowser } from "@/lib/settings";
 import { getSupabaseBrowser } from "@/lib/supabase";
 
 type ServiceType = "fitting" | "bride" | "soiree" | "engagement";
 
-const SERVICES: { value: ServiceType; label: string; phone: string; intl: string }[] = [
+const DEFAULT_SERVICES: { value: ServiceType; label: string; phone: string; intl: string }[] = [
   { value: "fitting", label: "قياس فستان", phone: DRESSES_PHONE, intl: DRESSES_PHONE_INTL },
   { value: "bride", label: "ميكب عروسة", phone: MAKEUP_PHONE, intl: MAKEUP_PHONE_INTL },
   { value: "engagement", label: "ميكب خطوبة", phone: MAKEUP_PHONE, intl: MAKEUP_PHONE_INTL },
@@ -27,9 +28,22 @@ export default function BookingPage() {
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [services, setServices] = useState(DEFAULT_SERVICES);
+
+  // أرقام الواتساب من إعدادات الموقع (لوحة الأدمن) — مع القيم الافتراضية كبديل.
+  useEffect(() => {
+    fetchSettingsBrowser().then((s) => {
+      setServices([
+        { value: "fitting", label: "قياس فستان", phone: s.dresses_phone, intl: s.dresses_phone_intl },
+        { value: "bride", label: "ميكب عروسة", phone: s.makeup_phone, intl: s.makeup_phone_intl },
+        { value: "engagement", label: "ميكب خطوبة", phone: s.makeup_phone, intl: s.makeup_phone_intl },
+        { value: "soiree", label: "ميكب سواريه", phone: s.makeup_phone, intl: s.makeup_phone_intl },
+      ]);
+    });
+  }, []);
 
   const today = useMemo(() => new Date().toISOString().split("T")[0], []);
-  const selected = SERVICES.find((s) => s.value === service) as (typeof SERVICES)[number];
+  const selected = services.find((s) => s.value === service) as (typeof services)[number];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -89,7 +103,7 @@ export default function BookingPage() {
             className="mt-2 w-full rounded-xl border border-gold/40 bg-ivory px-4 py-3 text-base outline-none focus:border-gold"
             required
           >
-            {SERVICES.map((s) => (
+            {services.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label} — واتساب {s.phone}
               </option>

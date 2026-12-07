@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getDresses } from "@/lib/data";
+import { dressUrl, getDresses } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const dressPages: MetadataRoute.Sitemap = dresses.map((d) => ({
-    url: `${SITE_URL}/dresses/${d.id}`,
+    url: `${SITE_URL}${dressUrl(d)}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.7,

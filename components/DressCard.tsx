@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { dressUrl } from "@/lib/data";
 import { categoryLabel, formatPrice } from "@/lib/site";
 import type { Dress } from "@/lib/data";
 
@@ -19,7 +20,7 @@ export default function DressCard({ dress }: { dress: Dress }) {
   const photo = dress.photos?.[0] ?? "/dresses/dress-1.jpg";
   return (
     <Link
-      href={`/dresses/${dress.id}`}
+      href={dressUrl(dress)}
       className="group overflow-hidden rounded-2xl border border-gold/25 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-cream">

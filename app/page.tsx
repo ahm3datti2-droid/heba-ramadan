@@ -1,17 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import DressCard from "@/components/DressCard";
-import { getApprovedReviews, getDresses, getGalleryItems, getPackages, getLooks } from "@/lib/data";
+import { getApprovedReviews, getCategories, getDresses, getGalleryItems, getPackages, getLooks } from "@/lib/data";
+import { getSettings } from "@/lib/settings";
 import {
-  ADDRESS,
-  DRESSES_PHONE,
-  DRESSES_PHONE_INTL,
-  INSTAGRAM_DRESSES,
-  INSTAGRAM_MAKEUP,
-  LOGO_URL,
-  MAKEUP_PHONE,
-  MAKEUP_PHONE_INTL,
-  SITE_CITY,
   SITE_NAME,
   SITE_TAGLINE,
   formatPrice,
@@ -20,22 +12,33 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const CATEGORY_EMOJI: Record<string, string> = {
+  wedding: "👰",
+  soiree: "✨",
+  engagement: "💍",
+  kids: "🎀",
+};
+
 export default async function HomePage() {
-  const [dresses, packages, reviews, galleryItems] = await Promise.all([
+  const [dresses, packages, reviews, galleryItems, settings, categories] = await Promise.all([
     getDresses(),
     getPackages(),
     getApprovedReviews(),
     getGalleryItems(),
+    getSettings(),
+    getCategories(),
   ]);
   const looks = getLooks();
-  const featured = dresses.filter((d) => d.stock).slice(0, 8);
+  const featuredDresses = dresses.filter((d) => d.featured && d.stock);
+  const featured = (featuredDresses.length > 0 ? featuredDresses : dresses.filter((d) => d.stock)).slice(0, 8);
+  const categoryCards = categories.filter((c) => c.id !== "uncategorized");
 
   return (
     <div>
       {/* Hero */}
       <section className="bg-gradient-to-b from-rose-soft via-cream to-ivory px-4 py-14 text-center md:py-20">
         <Image
-          src={LOGO_URL}
+          src={"/logo/logo-dresses.jpg"}
           alt={SITE_NAME}
           width={140}
           height={140}
@@ -47,8 +50,7 @@ export default async function HomePage() {
         </h1>
         <p className="mt-3 text-xl font-semibold text-gold-dark md:text-2xl">{SITE_TAGLINE}</p>
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-stone-600">
-          فساتين زفاف وخطوبة وسواريه تليق بأجمل يوم في حياتك، وميكب عروسة
-          وسواريه بأيدي ميكب أرتيست معتمدة — في {SITE_CITY}.
+          {settings.hero_text}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
@@ -65,7 +67,7 @@ export default async function HomePage() {
           </Link>
         </div>
         <p className="mt-6 text-sm text-stone-500">
-          الأتيليه شغال 24 ساعة أونلاين — شوفي واختاري واحجزي من غير ما تتصلي
+          {settings.working_hours}
         </p>
       </section>
 
@@ -78,22 +80,17 @@ export default async function HomePage() {
           اختاري القسم اللي يناسب مناسبتك
         </p>
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {[
-            { label: "زفاف", href: "/dresses?cat=wedding", emoji: "👰" },
-            { label: "سواريه", href: "/dresses?cat=soiree", emoji: "✨" },
-            { label: "خطوبة", href: "/dresses?cat=engagement", emoji: "💍" },
-            { label: "أطفال", href: "/dresses?cat=kids", emoji: "🎀" },
-          ].map((cat) => (
+          {categoryCards.map((cat) => (
             <Link
-              key={cat.label}
-              href={cat.href}
+              key={cat.id}
+              href={`/dresses?cat=${cat.id}`}
               className="rounded-2xl border border-gold/30 bg-white p-6 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
-              <span className="text-4xl" role="img" aria-label={cat.label}>
-                {cat.emoji}
+              <span className="text-4xl" role="img" aria-label={cat.name}>
+                {CATEGORY_EMOJI[cat.id] ?? "✨"}
               </span>
               <span className="mt-3 block font-serif text-2xl font-bold text-burgundy">
-                {cat.label}
+                {cat.name}
               </span>
             </Link>
           ))}
@@ -243,31 +240,31 @@ export default async function HomePage() {
             جاهزة ليومك المميز؟
           </h2>
           <p className="mt-3 text-white/85">
-            {ADDRESS} — تواصلي معنا واتساب واحجزي موعدك
+            {settings.address} — تواصلي معنا واتساب واحجزي موعدك
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <a
-              href={whatsappLink(DRESSES_PHONE_INTL, "مرحباً، أريد حجز موعد قياس فستان")}
+              href={whatsappLink(settings.dresses_phone_intl, "مرحباً، أريد حجز موعد قياس فستان")}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-white px-6 py-3 text-sm font-bold text-burgundy transition hover:bg-gold-light"
             >
-              حجز فستان — {DRESSES_PHONE}
+              حجز فستان — {settings.dresses_phone}
             </a>
             <a
-              href={whatsappLink(MAKEUP_PHONE_INTL, "مرحباً، أريد حجز موعد ميكب")}
+              href={whatsappLink(settings.makeup_phone_intl, "مرحباً، أريد حجز موعد ميكب")}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-gold px-6 py-3 text-sm font-bold text-white transition hover:bg-gold-dark"
             >
-              حجز ميكب — {MAKEUP_PHONE}
+              حجز ميكب — {settings.makeup_phone}
             </a>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-sm">
-            <a href={INSTAGRAM_DRESSES} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
+            <a href={settings.instagram_dresses} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
               إنستجرام الفساتين
             </a>
-            <a href={INSTAGRAM_MAKEUP} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
+            <a href={settings.instagram_makeup} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
               إنستجرام الميكب
             </a>
             <Link href="/contact" className="hover:text-gold-light">

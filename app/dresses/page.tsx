@@ -1,7 +1,6 @@
 import Link from "next/link";
 import DressCard from "@/components/DressCard";
-import { getDresses } from "@/lib/data";
-import { DRESS_CATEGORIES } from "@/lib/site";
+import { getCategories, getDresses } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +15,18 @@ export default async function DressesPage({
 }: {
   searchParams: { cat?: string };
 }) {
-  const dresses = await getDresses();
+  const [dresses, categories] = await Promise.all([getDresses(), getCategories()]);
   const activeCat = searchParams.cat ?? "all";
   const filtered =
     activeCat === "all"
       ? dresses
       : dresses.filter((d) => d.category === activeCat);
+  const tabs = [
+    { value: "all", label: "الكل" },
+    ...categories
+      .filter((c) => c.id !== "uncategorized")
+      .map((c) => ({ value: c.id, label: c.name })),
+  ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -33,7 +38,7 @@ export default async function DressesPage({
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-        {DRESS_CATEGORIES.map((cat) => {
+        {tabs.map((cat) => {
           const active = cat.value === activeCat;
           return (
             <Link

@@ -2,15 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import DressCard from "@/components/DressCard";
 import { getApprovedReviews, getDresses, getPackages, getLooks } from "@/lib/data";
+import { getSettings } from "@/lib/settings";
 import {
-  ADDRESS,
-  DRESSES_PHONE,
-  DRESSES_PHONE_INTL,
-  INSTAGRAM_DRESSES,
-  INSTAGRAM_MAKEUP,
   LOGO_URL,
-  MAKEUP_PHONE,
-  MAKEUP_PHONE_INTL,
   formatPrice,
   whatsappLink,
 } from "@/lib/site";
@@ -24,10 +18,11 @@ export const metadata = {
 };
 
 export default async function EnglishHomePage() {
-  const [dresses, packages, reviews] = await Promise.all([
+  const [dresses, packages, reviews, settings] = await Promise.all([
     getDresses(),
     getPackages(),
     getApprovedReviews(),
+    getSettings(),
   ]);
   const looks = getLooks();
   const featured = dresses.filter((d) => d.stock).slice(0, 8);
@@ -182,30 +177,30 @@ export default async function EnglishHomePage() {
           <h2 className="font-serif text-3xl font-bold text-gold-light">
             Ready for Your Special Day?
           </h2>
-          <p className="mt-3 text-white/85">{ADDRESS} — Tel El Kebir, Ismailia, Egypt</p>
+          <p className="mt-3 text-white/85">{settings.address} — Tel El Kebir, Ismailia, Egypt</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <a
-              href={whatsappLink(DRESSES_PHONE_INTL, "Hello, I would like to book a dress fitting")}
+              href={whatsappLink(settings.dresses_phone_intl, "Hello, I would like to book a dress fitting")}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-white px-6 py-3 text-sm font-bold text-burgundy transition hover:bg-gold-light"
             >
-              Dresses WhatsApp — {DRESSES_PHONE}
+              Dresses WhatsApp — {settings.dresses_phone}
             </a>
             <a
-              href={whatsappLink(MAKEUP_PHONE_INTL, "Hello, I would like to book a makeup appointment")}
+              href={whatsappLink(settings.makeup_phone_intl, "Hello, I would like to book a makeup appointment")}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-gold px-6 py-3 text-sm font-bold text-white transition hover:bg-gold-dark"
             >
-              Makeup WhatsApp — {MAKEUP_PHONE}
+              Makeup WhatsApp — {settings.makeup_phone}
             </a>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-sm">
-            <a href={INSTAGRAM_DRESSES} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
+            <a href={settings.instagram_dresses} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
               Dresses Instagram
             </a>
-            <a href={INSTAGRAM_MAKEUP} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
+            <a href={settings.instagram_makeup} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
               Makeup Instagram
             </a>
           </div>

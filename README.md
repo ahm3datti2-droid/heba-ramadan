@@ -53,3 +53,38 @@ Real photos go in:
 - Address: التل الكبير، الإسماعيلية
 - No prices are published yet — dresses and packages with no price show
   «اطلبي سعر».
+
+## Admin v2 (full control panel)
+
+- Admin login: Supabase Auth at `/admin` (account `admin@hebaramadan.com`).
+  No public signup; the panel is a client-side Supabase session with logout.
+- Dashboard tab: counts (dresses, packages, bookings, new bookings) + last 5 bookings.
+- Dresses: search, category filter, sort; add/edit/duplicate/delete; Arabic +
+  English names, auto slug (editable), category, description, multi-photo
+  upload with browser compression + drag reorder (first photo is primary),
+  sizes, color, price or «price on request», featured, published/draft,
+  display order, stock.
+- Categories: add/edit/delete/reorder; deleting a category moves its dresses
+  to «غير مصنف» (uncategorized) instead of deleting them.
+- Packages: title, type, price, duration, includes list, image, featured,
+  published/draft, duplicate.
+- Bookings: search, status/date filters, status change (new/confirmed/done/
+  cancelled), call/WhatsApp the client from the row, CSV export. Every
+  booking from `/booking` is saved to Supabase and sent to WhatsApp.
+- Reviews: add/edit/delete, rating, publish/hide (only approved show publicly).
+- Gallery: add/edit/delete before/after items, up/down reorder.
+- Settings: WhatsApp numbers per service, working hours, address, social
+  links, hero text — used by the public site immediately after saving.
+- Public dress URLs use slugs: `/dresses/<slug>`; old `/dresses/<id>` links
+  (e.g. `/dresses/dress-2`) still work — the page resolves slug or id.
+- Public pages are `force-dynamic`: they read Supabase on every request, so
+  admin edits appear immediately. Draft dresses/packages are hidden publicly.
+
+## Database migrations (run in order in the Supabase SQL editor)
+
+1. `supabase/schema.sql` — base tables + RLS + storage notes.
+2. `supabase/seed.sql` — copies the 10 dresses + 4 packages into Supabase,
+   fixes the `engagement` type checks, adds the storage policies.
+3. `supabase/migration-admin-v2.sql` — categories + settings tables, dress/
+   package/gallery fields (slug, name_en, sizes, color, featured, status,
+   sort_order, duration, image), indexes, slug backfill, settings seed.
