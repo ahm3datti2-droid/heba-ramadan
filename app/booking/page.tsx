@@ -77,7 +77,7 @@ export default function BookingPage() {
       `الهاتف: ${phone.trim()}`,
       deposit !== null
         ? `العربون: ${formatPrice(deposit)} — يُدفع وقت تأكيد الموعد`
-        : "العربون: يُحدد عند تأكيد الموعد",
+        : "العربون: 500 ج.م لفستان الزفاف، 100 ج.م للسواريه أو الخطوبة — يُدفع وقت تأكيد الموعد",
       notes.trim() ? `ملاحظات: ${notes.trim()}` : "",
     ]
       .filter(Boolean)
@@ -121,8 +121,9 @@ export default function BookingPage() {
           <div className="mt-4 rounded-2xl border border-gold/40 bg-cream p-4 text-sm leading-relaxed text-stone-600">
             <p className="font-bold text-burgundy">سياسة العربون — الفساتين</p>
             <p className="mt-1">
-              بيتم دفع العربون وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعه،
-              والعربون غير مسترد نهائياً.
+              العربون: 500 ج.م لفستان الزفاف، و100 ج.م للسواريه أو الخطوبة —
+              يُدفع وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعه. العربون قابل
+              للتبديل ليوم آخر، وغير مسترد عند الإلغاء.
             </p>
           </div>
         ) : (

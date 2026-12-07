@@ -43,10 +43,10 @@ export function formatPrice(price: number | null | undefined): string {
   return `${price.toLocaleString("ar-EG")} ج.م`;
 }
 
-// سياسة العربون — تُدفع وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعها.
-// ميكب العروسة: 500 ج.م. ميكب الخطوبة والسواريه: 100 ج.م.
-// عربون الميكب قابل للتبديل ليوم آخر، وغير مسترد عند الإلغاء.
-// عربون الفستان غير مسترد نهائياً (مبلغه يُحدد عند تأكيد الموعد).
+// سياسة العربون — واحدة للفساتين والميكب: تُدفع وقت تأكيد الموعد،
+// والموعد لا يُحجز قبل دفعها. العربون قابل للتبديل ليوم آخر،
+// وغير مسترد عند الإلغاء.
+// المبلغ حسب المناسبة: زفاف/عروسة 500 ج.م، خطوبة/سواريه 100 ج.م.
 export const DEPOSIT_AMOUNTS: Record<string, number> = {
   bride: 500,
   engagement: 100,
@@ -55,4 +55,9 @@ export const DEPOSIT_AMOUNTS: Record<string, number> = {
 
 export function depositFor(service: string): number | null {
   return DEPOSIT_AMOUNTS[service] ?? null;
+}
+
+// عربون قياس الفستان حسب فئة الفستان: زفاف 500 ج.م، غيره 100 ج.م.
+export function depositForDress(category: string): number {
+  return category === "wedding" ? 500 : 100;
 }

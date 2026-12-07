@@ -7,6 +7,7 @@ import { getDressBySlugOrId, getDresses } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import {
   categoryLabel,
+  depositForDress,
   formatPrice,
   whatsappLink,
 } from "@/lib/site";
@@ -113,8 +114,9 @@ export default async function DressDetailPage({ params }: { params: { slug: stri
           <div className="mt-4 rounded-2xl border border-gold/40 bg-cream p-4 text-sm leading-relaxed text-stone-600">
             <p className="font-bold text-burgundy">سياسة العربون</p>
             <p className="mt-1">
-              بيتم دفع العربون وقت تأكيد موعد القياس، والموعد لا يُحجز قبل
-              دفعه، والعربون غير مسترد نهائياً.
+              العربون: {formatPrice(depositForDress(dress.category))} — يُدفع
+              وقت تأكيد موعد القياس، والموعد لا يُحجز قبل دفعه. العربون قابل
+              للتبديل ليوم آخر، وغير مسترد عند الإلغاء.
             </p>
           </div>
 
