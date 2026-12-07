@@ -115,20 +115,36 @@ function seedPackages(): Package[] {
 }
 
 export async function getDresses(): Promise<Dress[]> {
-  const supabase = getSupabase();
-  if (!supabase) return seedDresses();
-  const { data, error } = await supabase
-    .from("dresses")
-    .select("*")
-    .eq("status", "published")
-    // Single ordering key only: the previous two-key ordering
-    // (sort_order asc + created_at desc) made the server query return
-    // 10 rows and drop dress-18, while every single-key ordering
-    // returns all 11. NULL sort_order sorts last, so newly added
-    // dresses with an explicit order come first.
-    .order("sort_order", { ascending: true, nullsFirst: false });
-  if (error || !data || data.length === 0) return seedDresses();
-  return data as Dress[];
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return seedDresses();
+  try {
+    // Raw REST fetch, NOT supabase-js: on 2026-12-07 supabase-js with a
+    // two-key ordering returned 10 rows and dropped dress-18, and on
+    // 2026-12-08 supabase-js with a single sort_order ordering returned
+    // 11 rows and dropped dress-19/20 in the same request where raw fetch
+    // returned all 13 — no error either time. Raw fetch has returned the
+    // full set in every test, so it is the read path now.
+    const res = await fetch(
+      `${url}/rest/v1/dresses?select=*&status=eq.published`,
+      {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        cache: "no-store",
+      }
+    );
+    if (!res.ok) return seedDresses();
+    const data = (await res.json()) as Dress[];
+    if (!Array.isArray(data) || data.length === 0) return seedDresses();
+    // Sort client-side: explicit sort_order first (asc), NULLs last, so
+    // newly added dresses with an explicit order come first.
+    return [...data].sort((a, b) => {
+      const ao = a.sort_order ?? Number.POSITIVE_INFINITY;
+      const bo = b.sort_order ?? Number.POSITIVE_INFINITY;
+      return ao - bo;
+    });
+  } catch {
+    return seedDresses();
+  }
 }
 
 export async function getDressById(id: string): Promise<Dress | null> {
