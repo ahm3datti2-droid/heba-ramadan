@@ -1,51 +1,72 @@
 import { NextResponse } from "next/server";
-import { createHash } from "crypto";
-import { getDresses } from "@/lib/data";
 import { getSupabase } from "@/lib/supabase";
 
-// Temporary read-only diagnostic: what does the server-side data layer see?
-// Remove after diagnosing dress-18.
+// Temporary read-only diagnostic: isolate why supabase-js sees 10 rows
+// while raw fetch sees 11. Remove after diagnosing dress-18.
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const dresses = await getDresses();
-    const supabase = getSupabase();
+    const supabase = getSupabase()!;
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string;
-    const fingerprint = createHash("sha256").update(key).digest("hex").slice(0, 12);
+    const headers = { apikey: key, Authorization: `Bearer ${key}` };
 
-    // Raw REST fetch with the SAME runtime env vars (no supabase-js).
-    const rawRes = await fetch(
-      `${url}/rest/v1/dresses?select=id&status=eq.published`,
-      {
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-        },
-      }
-    );
-    const rawRows = (await rawRes.json()) as Array<{ id: string }>;
+    const raw = async (qs: string) => {
+      const r = await fetch(`${url}/rest/v1/dresses?${qs}`, { headers });
+      const j = (await r.json()) as Array<{ id: string }>;
+      return Array.isArray(j) ? j.map((x) => x.id) : `ERR ${r.status}`;
+    };
 
-    // Same query via supabase-js (what getDresses uses).
-    const { data, error } = await supabase!
+    // A: supabase-js select(*) + both orders (the getDresses query)
+    const a = await supabase
       .from("dresses")
       .select("*")
       .eq("status", "published")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
+    // B: supabase-js select(id) + no order
+    const b = await supabase
+      .from("dresses")
+      .select("id")
+      .eq("status", "published");
+    // C: supabase-js select(*) + no order
+    const c = await supabase.from("dresses").select("*").eq("status", "published");
+    // D: raw fetch, exact same query string supabase-js sends for A
+    const d = await raw(
+      "select=*&status=eq.published&order=sort_order.asc,created_at.desc"
+    );
+    // E: raw fetch, select=id + both orders
+    const e = await raw(
+      "select=id&status=eq.published&order=sort_order.asc,created_at.desc"
+    );
+    // F: raw fetch, select=id + order created_at only
+    const f = await raw("select=id&status=eq.published&order=created_at.desc");
+    // G: supabase-js, order created_at only
+    const g = await supabase
+      .from("dresses")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+    // H: supabase-js, order sort_order only
+    const h = await supabase
+      .from("dresses")
+      .select("*")
+      .eq("status", "published")
+      .order("sort_order", { ascending: true });
+
+    const ids = (x: { data: Array<{ id: string }> | null }) =>
+      x.data ? x.data.map((r) => r.id) : null;
 
     return NextResponse.json({
-      getDressesCount: dresses.length,
-      getDressesIds: dresses.map((d) => d.id),
-      supabaseJsCount: data ? data.length : null,
-      supabaseJsIds: data ? data.map((d: { id: string }) => d.id) : null,
-      supabaseJsError: error ? error.message : null,
-      rawFetchCount: Array.isArray(rawRows) ? rawRows.length : null,
-      rawFetchIds: Array.isArray(rawRows) ? rawRows.map((r) => r.id) : null,
-      rawFetchStatus: rawRes.status,
-      supabaseUrlHost: url.replace(/^https?:\/\//, "").split("/")[0],
-      keyFingerprint: fingerprint,
+      A_js_star_bothOrders: ids(a),
+      B_js_id_noOrder: ids(b),
+      C_js_star_noOrder: ids(c),
+      D_raw_star_bothOrders: d,
+      E_raw_id_bothOrders: e,
+      F_raw_id_createdDesc: f,
+      G_js_star_createdDesc: ids(g),
+      H_js_star_sortAsc: ids(h),
     });
   } catch (e) {
     return NextResponse.json(
