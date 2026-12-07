@@ -118,8 +118,12 @@ export async function getDresses(): Promise<Dress[]> {
     .from("dresses")
     .select("*")
     .eq("status", "published")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
+    // Single ordering key only: the previous two-key ordering
+    // (sort_order asc + created_at desc) made the server query return
+    // 10 rows and drop dress-18, while every single-key ordering
+    // returns all 11. NULL sort_order sorts last, so newly added
+    // dresses with an explicit order come first.
+    .order("sort_order", { ascending: true, nullsFirst: false });
   if (error || !data || data.length === 0) return seedDresses();
   return data as Dress[];
 }

@@ -70,7 +70,7 @@ export default function BookingPage() {
 
     const deposit = depositFor(service);
     const message = [
-      "حجز جديد — هبة رمضان",
+      `حجز جديد — قسم ${service === "fitting" ? "الفساتين" : "الميكب"}`,
       `الخدمة: ${selected.label}`,
       `التاريخ: ${date}`,
       `الاسم: ${name.trim()}`,
