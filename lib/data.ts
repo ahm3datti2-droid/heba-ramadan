@@ -15,7 +15,7 @@ export interface Dress {
 export interface Package {
   id: string;
   title: string;
-  type: "bride" | "soiree";
+  type: "bride" | "soiree" | "engagement";
   price: number | null;
   features: string[];
   created_at?: string;

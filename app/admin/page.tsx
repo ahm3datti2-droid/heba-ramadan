@@ -66,7 +66,7 @@ export default function AdminPage() {
   const [packageForm, setPackageForm] = useState({
     id: "",
     title: "",
-    type: "bride" as "bride" | "soiree",
+    type: "bride" as "bride" | "soiree" | "engagement",
     price: "",
     features: "",
   });
@@ -563,11 +563,12 @@ export default function AdminPage() {
                 <select
                   value={packageForm.type}
                   onChange={(e) =>
-                    setPackageForm({ ...packageForm, type: e.target.value as "bride" | "soiree" })
+                    setPackageForm({ ...packageForm, type: e.target.value as "bride" | "soiree" | "engagement" })
                   }
                   className="mt-2 w-full rounded-xl border border-gold/40 bg-ivory px-4 py-3 outline-none focus:border-gold"
                 >
                   <option value="bride">عروسة</option>
+                  <option value="engagement">خطوبة</option>
                   <option value="soiree">سواريه</option>
                 </select>
               </label>

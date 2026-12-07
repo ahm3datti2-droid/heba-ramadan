@@ -10,11 +10,12 @@ import {
 } from "@/lib/site";
 import { getSupabaseBrowser } from "@/lib/supabase";
 
-type ServiceType = "fitting" | "bride" | "soiree";
+type ServiceType = "fitting" | "bride" | "soiree" | "engagement";
 
 const SERVICES: { value: ServiceType; label: string; phone: string; intl: string }[] = [
   { value: "fitting", label: "قياس فستان", phone: DRESSES_PHONE, intl: DRESSES_PHONE_INTL },
   { value: "bride", label: "ميكب عروسة", phone: MAKEUP_PHONE, intl: MAKEUP_PHONE_INTL },
+  { value: "engagement", label: "ميكب خطوبة", phone: MAKEUP_PHONE, intl: MAKEUP_PHONE_INTL },
   { value: "soiree", label: "ميكب سواريه", phone: MAKEUP_PHONE, intl: MAKEUP_PHONE_INTL },
 ];
 
@@ -72,7 +73,7 @@ export default function BookingPage() {
         حجز موعد أونلاين
       </h1>
       <p className="mt-3 text-center leading-relaxed text-stone-500">
-        احجزي موعد قياس فستان أو ميكب عروسة أو ميكب سواريه — اختاري اليوم
+        احجزي موعد قياس فستان أو ميكب عروسة أو ميكب خطوبة أو ميكب سواريه — اختاري اليوم
         المناسب وسيتم تأكيد الحجز معك واتساب.
       </p>
 
