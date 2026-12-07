@@ -113,6 +113,11 @@ create index if not exists bookings_status_idx on public.bookings (status);
 create index if not exists bookings_date_idx on public.bookings (date);
 create index if not exists reviews_approved_idx on public.reviews (approved);
 
+-- ---------- Grants for the new tables ----------
+-- Same reason as schema.sql: raw SQL grants nothing by default.
+grant select on public.categories, public.settings to anon, authenticated;
+grant insert, update, delete on public.categories, public.settings to authenticated;
+
 -- ---------- Verification ----------
 select 'dresses', count(*) from public.dresses
 union all select 'packages', count(*) from public.packages

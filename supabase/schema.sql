@@ -85,6 +85,14 @@ create policy "Admin full access reviews"
 create policy "Admin full access gallery items"
   on public.gallery_items for all using (auth.role() = 'authenticated');
 
+-- Grants: tables created by raw SQL get NO privileges by default.
+-- RLS policies alone do NOT grant access — without these, every API read
+-- fails with 42501 "permission denied for table" even though the policies allow it.
+grant select on public.dresses, public.packages, public.bookings, public.reviews, public.gallery_items to anon, authenticated;
+grant insert, update, delete on public.dresses, public.packages, public.bookings, public.reviews, public.gallery_items to authenticated;
+-- The public booking form inserts as anon
+grant insert on public.bookings to anon;
+
 -- Storage: create the bucket in the dashboard (Storage > New bucket > name "product-images", Public),
 -- then run these policies in the SQL editor:
 --   create policy "Public can read product images"
