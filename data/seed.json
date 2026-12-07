@@ -125,7 +125,30 @@
       "name": "فستان زفاف شامبين دانتيل مطرز",
       "photos": [
         "/dresses/dress-18.jpg",
-        "/dresses/dress-18b.jpg"
+        "/dresses/dress-18b.jpg",
+        "/dresses/dress-18c.jpg"
+      ],
+      "price": null,
+      "stock": true
+    },
+    {
+      "category": "wedding",
+      "description": "فستان زفاف أبيض مطرز بالكامل بقصة أميرية واسعة وأكمام طويلة، معروض على مانيكان.",
+      "id": "dress-19",
+      "name": "فستان زفاف أبيض مطرز على مانيكان",
+      "photos": [
+        "/dresses/dress-19.jpg"
+      ],
+      "price": null,
+      "stock": true
+    },
+    {
+      "category": "soiree",
+      "description": "فستان سواريه وردي بقصة انسيابية وياقة متدلية وأكمام منتفخة.",
+      "id": "dress-20",
+      "name": "فستان سواريه وردي",
+      "photos": [
+        "/dresses/dress-20.jpg"
       ],
       "price": null,
       "stock": true
