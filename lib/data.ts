@@ -41,6 +41,7 @@ export interface Booking {
   phone: string;
   notes: string | null;
   status: string;
+  payment_screenshot_url?: string | null;
   created_at?: string;
 }
 

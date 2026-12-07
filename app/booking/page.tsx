@@ -6,6 +6,7 @@ import {
   DRESSES_PHONE_INTL,
   MAKEUP_PHONE,
   MAKEUP_PHONE_INTL,
+  depositCashFor,
   depositFor,
   formatPrice,
   whatsappLink,
@@ -31,6 +32,9 @@ export default function BookingPage() {
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [services, setServices] = useState(DEFAULT_SERVICES);
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   // أرقام الواتساب من إعدادات الموقع (لوحة الأدمن) — مع القيم الافتراضية كبديل.
   useEffect(() => {
@@ -46,13 +50,71 @@ export default function BookingPage() {
 
   const today = useMemo(() => new Date().toISOString().split("T")[0], []);
   const selected = services.find((s) => s.value === service) as (typeof services)[number];
+  const cashNumber = depositCashFor(service);
+
+  function onScreenshotChange(file: File | null) {
+    setScreenshot(file);
+    setScreenshotPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  }
+
+  async function copyCashNumber() {
+    try {
+      await navigator.clipboard.writeText(cashNumber);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // نسخ يدوي: الرقم ظاهر في الحقل
+    }
+  }
+
+  // تصغير صورة الإيصال قبل الرفع (أقصى 1200px وجودة 0.82).
+  async function compressScreenshot(file: File): Promise<File> {
+    const bitmap = await createImageBitmap(file);
+    const maxSide = 1200;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    if (scale >= 1 && file.size < 400 * 1024) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82)
+    );
+    return blob ? new File([blob], "receipt.jpg", { type: "image/jpeg" }) : file;
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("saving");
     setErrorMessage("");
 
+    // 1) رفع سكرين التحويل (لو موجود) عشان يوصل مع الحجز.
+    let receiptUrl: string | null = null;
+    let receiptWarning = "";
     const supabase = getSupabaseBrowser();
+    if (screenshot && supabase) {
+      try {
+        const compressed = await compressScreenshot(screenshot);
+        const path = `payment-screenshots/${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}.jpg`;
+        const { error: uploadError } = await supabase.storage
+          .from("product-images")
+          .upload(path, compressed, { contentType: "image/jpeg" });
+        if (uploadError) throw uploadError;
+        receiptUrl = supabase.storage
+          .from("product-images")
+          .getPublicUrl(path).data.publicUrl;
+      } catch {
+        receiptWarning =
+          "تعذر رفع سكرين التحويل — الحجز اتسجل، بس ابعتي السكرين في شات الواتساب.";
+      }
+    }
+
+    // 2) حفظ الحجز (مع رابط الإيصال لو اترفع).
     if (supabase) {
       const { error } = await supabase.from("bookings").insert({
         service_type: service,
@@ -61,13 +123,19 @@ export default function BookingPage() {
         phone: phone.trim(),
         notes: notes.trim() || null,
         status: "new",
+        payment_screenshot_url: receiptUrl,
       });
       if (error) {
         setStatus("error");
         setErrorMessage("تعذر حفظ الحجز، لكن يمكنك إرساله واتساب مباشرة من الزر بالأسفل.");
       }
     }
+    if (receiptWarning) {
+      setStatus("error");
+      setErrorMessage(receiptWarning);
+    }
 
+    // 3) رسالة الواتساب — مع رابط الإيصال عشان يوصل مع الحجز تلقائياً.
     const deposit = depositFor(service);
     const message = [
       `حجز جديد — قسم ${service === "fitting" ? "الفساتين" : "الميكب"}`,
@@ -78,6 +146,9 @@ export default function BookingPage() {
       deposit !== null
         ? `العربون: ${formatPrice(deposit)} — يُدفع وقت تأكيد الموعد`
         : "العربون: 500 ج.م لفستان الزفاف، 100 ج.م للسواريه أو الخطوبة — يُدفع وقت تأكيد الموعد",
+      receiptUrl
+        ? `إيصال الدفع: ${receiptUrl}`
+        : "إيصال الدفع: سأرسله في الشات",
       notes.trim() ? `ملاحظات: ${notes.trim()}` : "",
     ]
       .filter(Boolean)
@@ -125,6 +196,14 @@ export default function BookingPage() {
               يُدفع وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعه. العربون قابل
               للتبديل ليوم آخر، وغير مسترد عند الإلغاء.
             </p>
+            <p className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="font-bold text-burgundy">رقم الكاش للعربون:</span>
+              <span className="font-bold text-burgundy" dir="ltr">{cashNumber}</span>
+              <button type="button" onClick={copyCashNumber} className="rounded-full border border-gold bg-white px-3 py-1 text-xs font-bold text-burgundy">
+                {copied ? "تم النسخ" : "نسخ الرقم"}
+              </button>
+            </p>
+            <p className="mt-1">حوّلي العربون على الرقم ده، وبعدين ارفعي سكرين التحويل تحت.</p>
           </div>
         ) : (
           <div className="mt-4 rounded-2xl border border-gold/40 bg-cream p-4 text-sm leading-relaxed text-stone-600">
@@ -134,6 +213,14 @@ export default function BookingPage() {
               الموعد، والموعد لا يُحجز قبل دفعه. العربون قابل للتبديل ليوم
               آخر، وغير مسترد عند الإلغاء.
             </p>
+            <p className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="font-bold text-burgundy">رقم الكاش للعربون:</span>
+              <span className="font-bold text-burgundy" dir="ltr">{cashNumber}</span>
+              <button type="button" onClick={copyCashNumber} className="rounded-full border border-gold bg-white px-3 py-1 text-xs font-bold text-burgundy">
+                {copied ? "تم النسخ" : "نسخ الرقم"}
+              </button>
+            </p>
+            <p className="mt-1">حوّلي العربون على الرقم ده، وبعدين ارفعي سكرين التحويل تحت.</p>
           </div>
         )}
 
@@ -187,6 +274,37 @@ export default function BookingPage() {
             className="mt-2 w-full rounded-xl border border-gold/40 bg-ivory px-4 py-3 text-base outline-none focus:border-gold"
           />
         </label>
+
+        <div className="mt-5">
+          <span className="text-sm font-bold text-burgundy">سكرين تحويل العربون *</span>
+          <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gold/50 bg-ivory px-4 py-6 text-center transition hover:border-gold">
+            <span className="text-sm font-bold text-burgundy">
+              {screenshot ? "تم اختيار السكرين — اضغطي لتغييرها" : "اضغطي لاختيار سكرين التحويل من موبايلك"}
+            </span>
+            <span className="mt-1 text-xs text-stone-500">
+              بعد تحويل العربون على رقم الكاش، ارفعي سكرين التحويل هنا — هتوصل مع الحجز لواتساب هبة تلقائياً.
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => onScreenshotChange(e.target.files?.[0] ?? null)}
+              required
+            />
+          </label>
+          {screenshotPreview && (
+            <div className="relative mt-3 w-40 overflow-hidden rounded-xl border border-gold/40">
+              <img src={screenshotPreview} alt="سكرين تحويل العربون" className="aspect-[3/4] w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onScreenshotChange(null)}
+                className="absolute left-2 top-2 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white"
+              >
+                إزالة
+              </button>
+            </div>
+          )}
+        </div>
 
         {status === "error" && (
           <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{errorMessage}</p>

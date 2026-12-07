@@ -6,6 +6,7 @@ import DressGallery from "@/components/DressGallery";
 import { getDressBySlugOrId, getDresses } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import {
+  DEPOSIT_CASH,
   categoryLabel,
   depositForDress,
   formatPrice,
@@ -93,7 +94,8 @@ export default async function DressDetailPage({ params }: { params: { slug: stri
             <p className="mt-1">
               العربون: {formatPrice(depositForDress(dress.category))} — يُدفع
               وقت تأكيد موعد القياس، والموعد لا يُحجز قبل دفعه. العربون قابل
-              للتبديل ليوم آخر، وغير مسترد عند الإلغاء.
+              للتبديل ليوم آخر، وغير مسترد عند الإلغاء. رقم الكاش للعربون:{" "}
+              <span className="font-bold text-burgundy" dir="ltr">{DEPOSIT_CASH.dresses}</span>
             </p>
           </div>
 

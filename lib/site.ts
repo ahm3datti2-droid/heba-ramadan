@@ -57,6 +57,17 @@ export function depositFor(service: string): number | null {
   return DEPOSIT_AMOUNTS[service] ?? null;
 }
 
+// أرقام الكاش اللي بيتبعت عليها العربون (أرسلها أحمد 2026-12-08):
+// الفساتين 01150583306، الميكب 01125039669.
+export const DEPOSIT_CASH: Record<string, string> = {
+  dresses: "01150583306",
+  makeup: "01125039669",
+};
+
+export function depositCashFor(service: string): string {
+  return service === "fitting" ? DEPOSIT_CASH.dresses : DEPOSIT_CASH.makeup;
+}
+
 // عربون قياس الفستان حسب فئة الفستان: زفاف 500 ج.م، غيره 100 ج.م.
 export function depositForDress(category: string): number {
   return category === "wedding" ? 500 : 100;

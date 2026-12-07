@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPackages, getLooks } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import {
+  DEPOSIT_CASH,
   depositFor,
   formatPrice,
   whatsappLink,
@@ -108,6 +109,9 @@ export default async function MakeupPage() {
           <li>ميكب العروسة: عربون 500 ج.م. ميكب الخطوبة والسواريه: عربون 100 ج.م.</li>
           <li>بيتم دفع العربون وقت تأكيد الموعد، والموعد لا يُحجز قبل دفعه.</li>
           <li>عربون الميكب ممكن يتبدل ليوم تاني، لكن في حالة الإلغاء مفيش استرداد.</li>
+          <li>
+            رقم الكاش للعربون: <span className="font-bold text-burgundy" dir="ltr">{DEPOSIT_CASH.makeup}</span> — حوّلي العربون عليه وارفعي سكرين التحويل في صفحة الحجز.
+          </li>
         </ul>
       </section>
 

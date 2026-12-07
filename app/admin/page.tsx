@@ -1615,6 +1615,7 @@ export default function AdminPage() {
                   <th className="p-3">ملاحظات</th>
                   <th className="p-3">الحالة</th>
                   <th className="p-3">تواصل</th>
+                  <th className="p-3">الإيصال</th>
                   <th className="p-3">حذف</th>
                 </tr>
               </thead>
@@ -1653,13 +1654,27 @@ export default function AdminPage() {
                       </a>
                     </td>
                     <td className="p-3">
+                      {b.payment_screenshot_url ? (
+                        <a
+                          href={b.payment_screenshot_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-gold-dark hover:underline"
+                        >
+                          عرض الإيصال
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="p-3">
                       <DeleteButton onDelete={() => deleteBooking(b.id)} title="حذف هذا الحجز نهائياً" />
                     </td>
                   </tr>
                 ))}
                 {filteredBookings.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-stone-500">
+                    <td colSpan={9} className="p-6 text-center text-stone-500">
                       لا توجد حجوزات مطابقة
                     </td>
                   </tr>
