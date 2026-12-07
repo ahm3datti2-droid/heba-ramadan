@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StockBadge } from "@/components/DressCard";
 import DressCard from "@/components/DressCard";
+import DressGallery from "@/components/DressGallery";
 import { getDressBySlugOrId, getDresses } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import {
@@ -51,30 +51,7 @@ export default async function DressDetailPage({ params }: { params: { slug: stri
       </Link>
 
       <div className="mt-6 grid gap-8 md:grid-cols-2">
-        <div>
-          <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/25 bg-cream shadow">
-            <Image
-              src={photos[0]}
-              alt={dress.name}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              priority
-            />
-            <div className="absolute right-3 top-3">
-              <StockBadge stock={dress.stock} />
-            </div>
-          </div>
-          {photos.length > 1 && (
-            <div className="mt-3 grid grid-cols-4 gap-3">
-              {photos.slice(1).map((photo, i) => (
-                <div key={i} className="relative aspect-[3/4] overflow-hidden rounded-xl border border-gold/25 bg-cream">
-                  <Image src={photo} alt={`${dress.name} — صورة ${i + 2}`} fill className="object-cover" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <DressGallery photos={photos} name={dress.name} stock={dress.stock} />
 
         <div>
           <span className="rounded-full bg-rose-soft px-3 py-1 text-xs font-bold text-burgundy">

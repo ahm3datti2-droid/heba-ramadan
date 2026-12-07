@@ -606,6 +606,13 @@ export default function AdminPage() {
     loadAll();
   }
 
+  async function deleteBooking(id: string) {
+    if (!supabase) return;
+    await supabase.from("bookings").delete().eq("id", id);
+    setMessage("تم حذف الحجز.");
+    loadAll();
+  }
+
   const filteredBookings = useMemo(() => {
     let list = bookings;
     if (bookingStatusFilter !== "all") list = list.filter((b) => b.status === bookingStatusFilter);
@@ -1608,6 +1615,7 @@ export default function AdminPage() {
                   <th className="p-3">ملاحظات</th>
                   <th className="p-3">الحالة</th>
                   <th className="p-3">تواصل</th>
+                  <th className="p-3">حذف</th>
                 </tr>
               </thead>
               <tbody>
@@ -1644,11 +1652,14 @@ export default function AdminPage() {
                         واتساب
                       </a>
                     </td>
+                    <td className="p-3">
+                      <DeleteButton onDelete={() => deleteBooking(b.id)} title="حذف هذا الحجز نهائياً" />
+                    </td>
                   </tr>
                 ))}
                 {filteredBookings.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="p-6 text-center text-stone-500">
+                    <td colSpan={8} className="p-6 text-center text-stone-500">
                       لا توجد حجوزات مطابقة
                     </td>
                   </tr>
