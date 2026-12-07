@@ -46,7 +46,16 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/logo/logo-dresses.jpg", width: 150, height: 150, alt: SITE_NAME }],
   },
-  icons: { icon: "/logo/logo-dresses.jpg" },
+  icons: {
+    icon: "/logo/logo-dresses.jpg",
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "هبة رمضان",
+    statusBarStyle: "default",
+  },
+  themeColor: "#C9A227",
 };
 
 const jsonLd = {
